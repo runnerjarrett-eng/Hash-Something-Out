@@ -1,4 +1,4 @@
-#This version of the hash function uses ASCII values of the charcters in the titles and quotes and adds them together to determine the hash value. Then it adds the movies to a linked list at a possition dependant on the hash hash value.
+#This version of the hash function uses ASCII values of the charcters in the titles and quotes and multiples the value by ten more than the previous value for each character in the quote or title and then adds that value to the total to determine the hash value. Then it adds the movies to a linked list at a possition dependant on the hash hash value.
 import time
 #defines movie
 def createMovie(movie_title,genre,release_date,director,box_office_revenue,rating,duration_minutes,production_company,quote):
@@ -14,15 +14,18 @@ def createMovie(movie_title,genre,release_date,director,box_office_revenue,ratin
         "quote":quote,
     }
     return movie
-#this function finds a hash value for each input by adding the ASCII values together of each chacter in the string.
-def hashFunc(value,size):
+#this function finds a hash value for each input by adding the ASCII values together of each chacter in the string after multiplying each new ASCII value by ten more than the previous value.
+def hashFunc(value, size):
     out=0
+    this=1
     for char in value:
-        out+=ord(char)
+        out+=ord(char)*this
+        this*=10
+    #print(out%size)
     return out % size
 
 #this function adds movies to the linked list based on the hash value of either the title or the quote depending on which one is used as the key.
-def add(this_list, data, key ,size):
+def add(this_list, data, key, size):
     index=hashFunc(data[key],size)
     if this_list[index]==[None]:
         this_list[index]=[data]
@@ -30,7 +33,7 @@ def add(this_list, data, key ,size):
         this_list[index].append(data)
 
 #I added a find function so that it is possible to check if a movie is stored in a list and where.
-def find(this_list, data, key,size):
+def find(this_list, data, key, size):
     index=hashFunc(data,size) 
     if (len(this_list[index])==1):
         if (this_list[index][0][key]==data):
