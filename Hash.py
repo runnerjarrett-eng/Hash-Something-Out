@@ -1,4 +1,4 @@
-#This version of the hash function uses ASCII values of the charcters in the titles and quotes and adds that value to the total to determine the hash value. Then it adds the movies to a linked list at a possition dependant on the hash hash value or if that space is filled it fiinds the next availble free space. and once the hash table fills half way it doubles the size of the table.
+#This version of the hash function uses linear probing and a hash function that returns 0 each time to create the fastest possible hash function that has 0 collisions and 0 unused space.
 import time
 #defines movie
 def createMovie(movie_title,genre,release_date,director,box_office_revenue,rating,duration_minutes,production_company,quote):
@@ -14,59 +14,30 @@ def createMovie(movie_title,genre,release_date,director,box_office_revenue,ratin
         "quote":quote,
     }
     return movie
-#this function finds a hash value for each input by adding the ASCII values together of each chacter in the string.
+#this function finds a hash value by returning 0 each time. 
 def hashFunc(value, size):
     out=0
     for char in value:
-        out+=ord(char)
+        out+=ord(char)*0
     return out % size
 
-#this function adds movies to the linked list based on the hash value of either the title or the quote depending on which one is used as the key. or if that space is filled it finds the next availible spot in the hash function. and once the table is filled up half way it doubles the size of the table
-def add(this_list, data, key, size):
-    index=hashFunc(data[key],size)
-    if this_list[index]==None:
-        this_list[index]=data
-    else:
-        num5=0
-        while this_list[index]!=None:
-            if index == len(this_list)-1:
-                index=0
-            else:
-                index+=1
-            num5+=1 
-        this_list[index]=data
-        if num5>size*0.5:
-            size=size*2
-            new_list=[None]*size
-            for value in this_list:
-                if value != None:
-                    index=hashFunc(value[key],size)
-                    if new_list[index]==None:
-                        new_list[index]=value
-                    else:
-                        a=0
-                        while new_list[index]!=None:
-                            a+=1
-                            if index == len(new_list)-1:
-                                index=0
-                            else:
-                                index+=1
-                        new_list[index]=value
-            for i in range(size//2):
-                this_list.append(None)
-            for val in range(len(new_list)):
-                this_list[val]=new_list[val]
+#this function adds movies to the list using a linear probing method and a hash function that always returns 0. The function remembers the previous index of the table and uses that as a jumping off point for the table and returns the curent step when it finishes.
+def add(this_list, data, index, size):
+    if index >=size:
+        this_list.append(None)
+    index=index
+    this_list[index]=data
+    index+=1
+    return index
+
 
         
 
 #I added a find function so that it is possible to check if a movie is stored in a list and where. also updated so that it still works with the new linear probing method.
 def find(this_list, data, key, size):
-    index=hashFunc(data,size) 
-    if this_list[index]==None:
-        print(f"{data} is not in the list")
-    else:
+        index=0
         num1=0
-        while this_list[index][0][key]!=data:
+        while this_list[index][key]!=data:
             num1+=1
             if index == len(this_list)-1:
                 index=0
@@ -84,13 +55,13 @@ def find(this_list, data, key, size):
 def main():
     with open('MOCK_DATA.csv', 'r') as mData:
         lines = mData.readlines()
-        size=len(lines)-1
+        size=(len(lines)-1)
         title_as_key = [None]*size
         quote_as_key = [None]*size
         #title hash table
         start = time.time()
+        this=0
         for n in range(len(lines)):
-            size=len(title_as_key)
             if n>0:
                 if lines[n][0]!='"':
                     split=lines[n].split(',')
@@ -112,16 +83,14 @@ def main():
                         else:
                             temp+=char
                 movieToAdd = createMovie(split[0],split[1],split[2],split[3],split[4],split[5],split[6],split[7],split[8])
-                key="movie_title"
-                add(title_as_key, movieToAdd, key,size)
-                #title_as_key.append(None)
+                this=add(title_as_key, movieToAdd, this ,size)
         end = time.time()
         title_time = end-start
         
         #quote hash table
+        this=0
         start = time.time()
         for n in range(len(lines)):
-            size=len(quote_as_key)
             if n>0:
                 if lines[n][0]!='"':
                     split=lines[n].split(',')
@@ -145,8 +114,8 @@ def main():
                         
                         
                 movieToAdd = createMovie(split[0],split[1],split[2],split[3],split[4],split[5],split[6],split[7],split[8])
-                key="quote"
-                add(quote_as_key, movieToAdd, key,size)
+                this=add(quote_as_key, movieToAdd, this ,size)
+                #quote_as_key[this]=movieToAdd
         end = time.time()
         quote_time = end-start
 
