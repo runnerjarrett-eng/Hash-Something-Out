@@ -1,4 +1,4 @@
-#This version of the hash function uses ASCII values of the charcters in the titles and quotes and multiples the value by ten more than the previous value for each character in the quote or title and then adds that value to the total to determine the hash value. Then it adds the movies to a linked list at a possition dependant on the hash hash value.
+#This version of the hash function uses ASCII values of the charcters in the titles and quotes and adds that value to the total to determine the hash value. Then it adds the movies to a linked list at a possition dependant on the hash hash value or if that space is filled it fiinds the next availble free space.
 import time
 #defines movie
 def createMovie(movie_title,genre,release_date,director,box_office_revenue,rating,duration_minutes,production_company,quote):
@@ -14,42 +14,45 @@ def createMovie(movie_title,genre,release_date,director,box_office_revenue,ratin
         "quote":quote,
     }
     return movie
-#this function finds a hash value for each input by adding the ASCII values together of each chacter in the string after multiplying each new ASCII value by ten more than the previous value.
+#this function finds a hash value for each input by adding the ASCII values together of each chacter in the string.
 def hashFunc(value, size):
     out=0
-    this=1
     for char in value:
-        out+=ord(char)*this
-        this*=10
-    #print(out%size)
+        out+=ord(char)
     return out % size
 
-#this function adds movies to the linked list based on the hash value of either the title or the quote depending on which one is used as the key.
+#this function adds movies to the linked list based on the hash value of either the title or the quote depending on which one is used as the key. or if that space is filled it finds the next availible spot in the hash function.
 def add(this_list, data, key, size):
     index=hashFunc(data[key],size)
     if this_list[index]==[None]:
         this_list[index]=[data]
     else:
-        this_list[index].append(data)
+        while this_list[index]!=[None]:
+            if index == len(this_list)-1:
+                index=0
+            else:
+                index+=1
+        this_list[index]=[data]
+        
 
-#I added a find function so that it is possible to check if a movie is stored in a list and where.
+#I added a find function so that it is possible to check if a movie is stored in a list and where. also updated so that it still works with the new linear probing method.
 def find(this_list, data, key, size):
     index=hashFunc(data,size) 
-    if (len(this_list[index])==1):
-        if (this_list[index][0][key]==data):
-            print (f"{data} is in the list at {index}")
-        else:
-            print(f"{data} is not in the list")
-    elif (len(this_list[index])>1):
-        inHere=0
-        for i in this_list[index]:
-            if i[key] == data:
-                print (f"{data} is in the list at {index}")
-                inHere=1
-        if inHere==0:
-            print(f"{data} is not in the list")
+    if this_list[index]==[None]:
+        print(f"{data} is not in the list")
     else:
-            print(f"{data} is not in the list")
+        num1=0
+        while this_list[index][0][key]!=data:
+            num1+=1
+            if index == len(this_list)-1:
+                index=0
+            else:
+                index+=1
+            if num1>len(this_list):
+                print(f"{data} is not in the list")
+                return
+        print (f"{data} is in the list at {index}")
+
                 
 
     
@@ -57,7 +60,7 @@ def find(this_list, data, key, size):
 def main():
     with open('MOCK_DATA.csv', 'r') as mData:
         lines = mData.readlines()
-        size=len(lines)
+        size=len(lines)-1
         title_as_key = [[None]]*size
         quote_as_key = [[None]]*size
 
